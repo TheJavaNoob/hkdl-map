@@ -1,6 +1,6 @@
 // 每次发布按资源内容换版本。全部下载成功才接管，保留旧版直到安装完成。
 const prefix = 'hkdl-map-'
-const version = prefix + 'e1a5559bbb4d9517'
+const version = prefix + '71fdf87dc89c8515'
 const files = ["index.html", "park.png", "bridge.jpg", "register.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 const local = name => new URL(name, self.registration.scope).href
 self.addEventListener('install', event => event.waitUntil((async () => {
