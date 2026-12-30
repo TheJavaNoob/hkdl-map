@@ -716,7 +716,11 @@ footer{text-align:center;padding:7px;font-size:12px}
 .leaflet-popup-content{font:14px/1.6 system-ui}
 dialog{border:0;border-radius:18px;color:inherit;width:min(330px,80vw);padding:16px}
 #guide{line-height:1.55;background:#fffaf0;max-height:83dvh}
-#guide img{width:100%;aspect-ratio:1;object-fit:cover;margin-top:12px}
+#guide img{width:100%;height:auto;max-height:none;margin-top:10px}
+#gallery nav{justify-content:center;margin-top:12px;gap:4px}
+#gallery button{font-size:13px;padding:7px 9px}
+#gallery button[aria-pressed=false]{background:#e3ede7;color:#155b54}
+#gallery img[hidden]{display:none}
 #guide summary{font-weight:bold;cursor:pointer;padding:8px 0;color:#874320}
 #guide header{position:sticky;top:0;background:#fffaf0;padding:5px 0}
 #guide small{color:#70614c}
@@ -782,6 +786,15 @@ dialog img{display:block;max-height:54dvh;max-width:100%;margin:auto;border-radi
 <b>18:05–18:30 · 木马夜拍</b><br>
 预计 17:49 日落。18:05 趁天还泛蓝，借顶灯拍正脸。18:15 后拍栏杆光轨和双人剪影。<br>
 <b>18:30 收工</b>，去美国小镇大街吃晚餐、等烟花。
+</div>
+<div id="gallery">
+<nav id="choices" aria-label="选择木马参考图"></nav>
+<img hidden loading="lazy" data-place="p8" alt="城堡背面" src="p8-castle.png">
+<img hidden loading="lazy" data-place="p9" alt="蓝色长椅" src="p9-bench.png">
+<img hidden loading="lazy" data-place="carousel" alt="歪头近景" src="carousel-portrait.png">
+<img hidden loading="lazy" data-place="carousel" alt="单人光轨" src="carousel-trails.png">
+<img hidden loading="lazy" data-place="carousel" alt="双人背影" src="carousel-couple.png">
+<img hidden loading="lazy" data-place="carousel" alt="白天骑乘" src="carousel-day.png">
 </div>
 <div id="tips"></div>
 <section id="night">
@@ -1045,11 +1058,24 @@ function mark(id,x,y,title,style,direction,copy,name=title){
   }
   function details(){
     locate()
-    const frames={p8:'top',p9:'center',carousel:'bottom'}
-    if(frames[id]){
+    const photos=[...document.querySelectorAll('#gallery img')]
+    const group=photos.filter(img=>img.dataset.place===id)
+    if(group.length){
       el('guideTitle').textContent=name
       el('slot').hidden=id!=='carousel'
-      if(el('pose'))el('pose').style.objectPosition=frames[id]
+      const choices=el('choices')
+      choices.replaceChildren()
+      function showPhoto(photo){
+        photos.forEach(img=>img.hidden=img!==photo)
+        Array.from(choices.children).forEach((b,i)=>b.setAttribute('aria-pressed',group[i]===photo))
+      }
+      if(group.length>1)for(const img of group){
+        const button=document.createElement('button')
+        button.textContent=img.alt
+        button.onclick=()=>showPhoto(img)
+        choices.append(button)
+      }
+      showPhoto(group[0])
       el('tips').innerHTML='<p>'+copy+'</p>'
       el('night').hidden=id!=='carousel'
       el('guide').showModal()
