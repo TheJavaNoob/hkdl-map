@@ -749,6 +749,7 @@ dialog img{display:block;max-height:54dvh;max-width:100%;margin:auto;border-radi
 .chosen{outline:3px solid #ffdb63}
 #map{min-height:0}
 @media(max-width:600px){header nav{gap:5px}header button,header select{min-height:44px}header button{padding:7px 9px}header h1{width:100%;text-align:center}#sun{font-size:13px}}
+#filters[hidden]{display:none}
 #filters:not([hidden]){display:flex;justify-content:center;gap:4px;padding:0 5px 6px}
 #filters button{font-size:13px;min-height:44px;padding:6px clamp(5px,2vw,14px);white-space:nowrap}
 #filters [aria-pressed=false]{background:#e3ede7;color:#155b54}
@@ -956,7 +957,7 @@ function focusRide(r){
 }
 function queueOverview(){
   selected=null
-  map.fitBounds(rides.map(r=>r.point),{padding:[Math.min(65,map.getSize().x*.17),48],animate:false})
+  map.fitBounds(rides.map(r=>r.point),{padding:[Math.min(68,map.getSize().x*.215),48],animate:false})
   drawQueues()
 }
 function drawQueues(){
