@@ -715,6 +715,11 @@ select{font:inherit;padding:7px 9px;border:1px solid #96aba4;border-radius:14px;
 footer{text-align:center;padding:7px;font-size:12px}
 .leaflet-popup-content{font:14px/1.6 system-ui}
 dialog{border:0;border-radius:18px;color:inherit;width:min(330px,80vw);padding:16px}
+#guide{line-height:1.55;background:#fffaf0;max-height:83dvh}
+#guide img{width:100%;aspect-ratio:1;object-fit:cover;margin-top:12px}
+#guide summary{font-weight:bold;cursor:pointer;padding:8px 0;color:#874320}
+#guide header{position:sticky;top:0;background:#fffaf0;padding:5px 0}
+#guide small{color:#70614c}
 dialog::backdrop{background:#08272677}
 dialog header{padding:0}
 dialog img{display:block;max-height:54dvh;max-width:100%;margin:auto;border-radius:10px}
@@ -771,6 +776,31 @@ dialog img{display:block;max-height:54dvh;max-width:100%;margin:auto;border-radi
 <div><small id="start">08:00</small><small id="hint">箭头沿光照方向 · 未计遮挡</small><small id="end">17:49 日落</small></div>
 </section>
 <footer><span id="legend">红 · 想玩　 蓝 · 拍照　 绿 · 寄存</span><a id="source" hidden target="_blank" rel="noopener"></a>　<span id="offline" role="status">缓存中…</span></footer>
+<dialog id="guide">
+<header><strong id="guideTitle"></strong><button onclick="this.closest('dialog').close()">关闭</button></header>
+<div id="slot" hidden style="background:#ffebc3;color:#693a13;border-radius:12px;padding:10px;margin:8px 0">
+<b>18:05–18:30 · 木马夜拍</b><br>
+预计 17:49 日落。18:05 趁天还泛蓝，借顶灯拍正脸。18:15 后拍栏杆光轨和双人剪影。<br>
+<b>18:30 收工</b>，去美国小镇大街吃晚餐、等烟花。
+</div>
+<div id="tips"></div>
+<section id="night">
+<button id="checkWait">查看木马实时排队</button>
+<details open><summary>先拍还是先排？</summary>
+17:20 城堡 P8 → 长椅 P9 → 17:50 左右到木马。先问工作人员今天几点截队、哪边能走，再趁天还有蓝色拍栏杆外景。亮灯时间看现场。
+<p>只拍背影不用排乘坐队。想坐就提前到，预留上下木马和拍照时间。18:05 后优先拍外景，别让排队挤掉晚餐。<a href="https://queue-times.com/parks/31/rides/2825" target="_blank" rel="noopener">历年 12 月平均约 11 分钟</a>，跨年可能更久。</p>
+<a href="https://www.hongkongdisneyland.com/zh-hk/magic-access-members/public-page.html?uuid=296010b0419e4c51882b1a9aa808b866" target="_blank" rel="noopener">园方往期活动</a>曾因汇演暂停木马。未证实固定提前半小时封路，别依赖穿城堡返回。按当天 App 和现场分流走。
+</details>
+<details open><summary>iPhone 16 Pro · 三种拍法</summary>
+用普通照片 1×、标准风格、关闪光灯。擦净镜头，灯泡白成一片就下拉对焦框旁的小太阳。
+<p><b>单人光轨</b>　侧背靠近栏杆，手轻搭，头微偏。曝光补偿先试 −0.7 EV，不补光。固定手机，开实况，快门前后各静止约 1.5 秒。在照片里点「实况 → 长曝光」。发丝糊就切回实况。实况与夜间模式不能同时用。</p>
+<p><b>歪头近景</b>　木马停稳且允许拍摄时，稍低角度让金杆靠画面边缘。长按眼睛锁定对焦，先试 −0.3 EV。脸朝灯光转，仍暗就移到栏杆外借同伴手机白屏，半亮、斜前方 45°、略高于眼睛，距脸约半米。眼里有光就够了。人物在动时关夜间模式。</p>
+<b>双人背影</b>　请同伴居中竖拍，肩靠近，头之间留一线灯光。不要补光，等木马转动连拍几张，选轮廓分明的一张。
+</details>
+<details><summary>照片 App · 暖金调色起点</summary>
+编辑 → 调整。先降高光到 −35，鲜明度 +10。背影加黑点 +12、暖色调 +5。露脸改用阴影 +18、黑点 +4，皮肤偏橙就把暖色调降到 −8。分别试调，别把剪影提灰。
+</details>
+</section></dialog>
 <dialog id="photo">
 <header><strong>梦想花园小桥</strong><button onclick="this.closest('dialog').close()">关闭</button></header>
 <p>从花园内朝城堡拍，下午光从摄影师右后方来。先用 2× 竖拍，半蹲到栏杆恰好挡住游客，保留桥拱。5× 适合另拍人物与塔楼局部。</p>
@@ -1015,7 +1045,17 @@ function mark(id,x,y,title,style,direction,copy,name=title){
   }
   function details(){
     locate()
-    if(id==='bridge')document.querySelector('#photo').showModal()
+    const frames={p8:'top',p9:'center',carousel:'bottom'}
+    if(frames[id]){
+      el('guideTitle').textContent=name
+      el('slot').hidden=id!=='carousel'
+      if(el('pose'))el('pose').style.objectPosition=frames[id]
+      el('tips').innerHTML='<p>'+copy+'</p>'
+      el('night').hidden=id!=='carousel'
+      el('guide').showModal()
+      el('guide').scrollTop=0
+    }
+    else if(id==='bridge')document.querySelector('#photo').showModal()
     else L.popup({offset:[0,direction==='top'?-45:-9]}).setLatLng(point).setContent('<b>'+name+'</b><br>'+copy).openOn(map)
   }
   pin.on('click',details)
@@ -1031,7 +1071,13 @@ mark('valet',1693,193,'园外行李','green','left','迎乐路近港铁站，往
 mark('locker',1348,600,'园内寄存柜','green','bottom','进园穿过火车站后向左，市镇会堂旁找红砖墙、绿雨棚和 LOCKERS 金字。45 × 35 × 43 厘米，HK$150。<br><a href="https://xhslink.com/o/7v2x4WFr0fX" target="_blank" rel="noopener">芒果吸吸 · 00:25 看门口</a>'+storage)
 mark('academy',1333,436,'动画艺术教室','rose','top','进园穿过火车站，广场右手边。图上为广场上方那排房子的右端。')
 mark('bridge',526,561,'花园小桥','blue','bottom')
-mark('p8',685,602,'P8','blue','right','参考范围 · 在旋转木马与城堡之间，朝钟面和拱门拍。下午太阳在摄影师右后方，先试 1× 低角度，人物靠右，塔尖留空。'+post,'P8 · 城堡背面近景')
-mark('p9',585,568,'P9','blue','top','参考范围 · 找小熊维尼店铺与旋转木马之间的蓝绿色长椅。城堡在左、木马在右。下午留意树影，2× 半身让人物挡住紫色垃圾桶。'+post,'P9 · 木马旁长椅')
+mark('p8',685,602,'P8','blue','right','参考范围 · 在旋转木马与城堡之间，朝钟面和拱门拍。下午太阳在摄影师右后方，先试 1× 低角度，人物靠右，塔尖留空。双臂斜展开，再试掌心托塔、扶帽檐。'+post,'P8 · 城堡背面近景')
+mark('p9',585,568,'P9','blue','top','参考范围 · 找小熊维尼店铺与旋转木马之间的蓝绿色长椅。城堡在左、木马在右。下午留意树影，2× 半身让人物挡住紫色垃圾桶。侧坐交叠双腿，包放身旁，再张开双臂拍全景。'+post,'P9 · 木马旁长椅')
+mark('carousel',636,632,'旋转木马<br>18:05–18:30','blue','bottom','幻想世界 · 城堡背后。可拍歪头近景、栏杆光轨和双人剪影。','灰姑娘旋转木马')
+el('checkWait').onclick=()=>{
+  el('guide').close()
+  switchMode('live')
+  focusRide(rides.find(r=>r.source===2825))
+}
 </script>
 </html>
